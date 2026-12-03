@@ -206,3 +206,23 @@ export async function refreshShopPage(journal) {
   const html = renderShop(shop);
   if (page.text?.content !== html) await page.update({ "text.content": html });
 }
+
+/**
+ * Click handler for the − / + buttons beside quantity boxes.
+ * Shift-click steps by 10. Respects the box's min and max.
+ */
+export function onStepClick(event) {
+  const btn = event.target.closest?.(".ss-step");
+  if (!btn) return;
+  event.preventDefault();
+  event.stopPropagation();
+  const input = btn.parentElement?.querySelector("input[type=number]");
+  if (!input) return;
+  const step = Number(btn.dataset.step) * (event.shiftKey ? 10 : 1);
+  let v = (Math.floor(Number(input.value)) || 0) + step;
+  if (input.min !== "") v = Math.max(Number(input.min), v);
+  if (input.max !== "") v = Math.min(Number(input.max), v);
+  input.value = v;
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+  input.dispatchEvent(new Event("change", { bubbles: true }));
+}

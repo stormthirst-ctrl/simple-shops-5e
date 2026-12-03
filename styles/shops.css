@@ -16,9 +16,19 @@ a.ss-browse i {
   margin-right: 0.2em;
 }
 
-/* Journal sidebar button */
-.ss-open-generator {
-  flex: 0 0 100%;
+/* Journal sidebar buttons */
+.ss-open-generator,
+.ss-open-manager {
+  flex: 1 1 45%;
+}
+
+/* Drop zone in the Manage Shop Stock window */
+.ss-dropzone {
+  border: 2px dashed var(--color-border-light-tertiary, #999);
+  border-radius: 6px;
+  padding: 0.6em;
+  text-align: center;
+  opacity: 0.85;
 }
 
 /* Shopping cart dialog */
@@ -32,4 +42,27 @@ a.ss-browse i {
   margin-top: -0.25em;
   font-size: 0.85em;
   opacity: 0.8;
+}
+
+/* − / + buttons beside quantity boxes */
+.ss-qty {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  white-space: nowrap;
+}
+.ss-qty input[type="number"] {
+  width: 3.5em;
+  text-align: center;
+}
+.ss-qty .ss-step {
+  flex: 0 0 auto;
+  width: 1.8em;
+  min-width: 1.8em;
+  height: 1.8em;
+  line-height: 1;
+  padding: 0;
+  margin: 0;
+  font-weight: bold;
+  cursor: pointer;
 }

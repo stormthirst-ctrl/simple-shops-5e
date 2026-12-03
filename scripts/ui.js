@@ -4,7 +4,7 @@ import { requestPurchase, requestSale } from "./purchase.js";
 const DialogV2 = () => foundry.applications.api.DialogV2;
 
 /** Find the shop journal that contains an element (a journal page or a popped-out page). */
-function journalFromEl(el) {
+export function journalFromEl(el) {
   const pageEl = el.closest("[data-page-id]");
   if (pageEl) {
     const j = game.journal.find(j => j.pages.has(pageEl.dataset.pageId));
@@ -109,7 +109,7 @@ async function quickBuy(shop, target, buyer) {
       <p><strong>${esc(s.name)}</strong>${s.rarity ? ` <small>(${esc(s.rarity)})</small>` : ""}<br>
       ${fmt(s.price)} each${target.kind === "good" ? `, ${s.qty} in stock` : ""}</p>
       ${buyer.field}
-      <div class="form-group"><label>Quantity</label><input type="number" name="qty" value="1" min="1" max="${max}"></div>`,
+      <div class="form-group"><label>Quantity</label><span class="ss-qty"><button type="button" class="ss-step" data-step="-1" tabindex="-1" aria-label="Fewer">&minus;</button><input type="number" name="qty" value="1" min="1" max="${max}"><button type="button" class="ss-step" data-step="1" tabindex="-1" aria-label="More">+</button></span></div>`,
     rejectClose: false,
     buttons: [{
       action: "buy", label: "Buy", icon: "fa-solid fa-coins", default: true,
@@ -128,11 +128,11 @@ async function cart(shop, buyer) {
   const goodsRows = goods.map(s => `<tr>
       <td>${esc(s.name)}${s.rarity ? ` <small>(${esc(s.rarity)})</small>` : ""}</td>
       <td style="text-align:center">${s.qty}</td><td>${fmt(s.price)}</td>
-      <td><input type="number" name="g${s.i}" data-price="${s.price}" value="0" min="0" max="${s.qty}" style="width:4em"></td></tr>`).join("");
+      <td><span class="ss-qty"><button type="button" class="ss-step" data-step="-1" tabindex="-1" aria-label="Fewer">&minus;</button><input type="number" name="g${s.i}" data-price="${s.price}" value="0" min="0" max="${s.qty}"><button type="button" class="ss-step" data-step="1" tabindex="-1" aria-label="More">+</button></span></td></tr>`).join("");
   const serviceRows = shop.services.map((s, i) => `${
       i === 0 || catOf(s) !== catOf(shop.services[i - 1]) ? `<tr><th colspan="4">${esc(catOf(s))}</th></tr>` : ""}<tr>
       <td>${esc(s.name)}</td><td style="text-align:center">—</td><td>${fmt(s.price)}</td>
-      <td><input type="number" name="s${i}" data-price="${s.price}" value="0" min="0" max="99" style="width:4em"></td></tr>`).join("");
+      <td><span class="ss-qty"><button type="button" class="ss-step" data-step="-1" tabindex="-1" aria-label="Fewer">&minus;</button><input type="number" name="s${i}" data-price="${s.price}" value="0" min="0" max="99"><button type="button" class="ss-step" data-step="1" tabindex="-1" aria-label="More">+</button></span></td></tr>`).join("");
 
   const res = await DialogV2().wait({
     window: { title: shop.name },
@@ -201,7 +201,7 @@ export async function openSell(journal) {
         const have = Number(item.system.quantity) || 1;
         const equipped = item.system.equipped ? ` <small>(equipped)</small>` : "";
         return `<tr><td>${esc(item.name)}${equipped}</td><td style="text-align:center">${have}</td><td>${fmt(res.offer)}</td>
-          <td><input type="number" name="i-${actor.id}-${item.id}" data-item="${item.id}" data-price="${res.offer}" value="0" min="0" max="${have}" style="width:4em"></td></tr>`;
+          <td><span class="ss-qty"><button type="button" class="ss-step" data-step="-1" tabindex="-1" aria-label="Fewer">&minus;</button><input type="number" name="i-${actor.id}-${item.id}" data-item="${item.id}" data-price="${res.offer}" value="0" min="0" max="${have}"><button type="button" class="ss-step" data-step="1" tabindex="-1" aria-label="More">+</button></span></td></tr>`;
       }).join("");
     return `<div class="ss-sell-actor" data-actor="${actor.id}">${rows
       ? `<table><thead><tr><th>Item</th><th>Have</th><th>Offer (each)</th><th>Sell</th></tr></thead><tbody>${rows}</tbody></table>`

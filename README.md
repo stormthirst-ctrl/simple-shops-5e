@@ -48,6 +48,11 @@ Open the **Journal** sidebar and click **Shop Generator**. Choose:
 
 Shops are saved as journal entries in a **Shops** folder. Show them to players like any other journal.
 
+## Adding and editing stock (GM)
+
+- **Drag and drop:** drag any item from the Items sidebar, a compendium or a character sheet onto an open shop journal. Choose a quantity and price (pre-filled with the book price times the shop's markup). If the shop already stocks it, the quantity is added.
+- **Manage Shop Stock:** from the Journal sidebar button or the shop journal's header menu. Edit quantities and prices, remove goods, and edit, add or remove services. You can drop items onto this window too.
+
 ## Selling
 
 Shops that are buying show a **Sell items** button. Players pick a character, see every item that shop will take with its offer, choose quantities and sell. Coins go straight onto their sheet, and the items go onto the shop's shelves at its normal markup. Magic items with no listed price are valued by rarity. Equipped items can be sold, after a confirmation.
@@ -65,6 +70,7 @@ game.modules.get("simple-shops-5e").api.openGenerator();     // GM: open the gen
 game.modules.get("simple-shops-5e").api.openShop();          // pick an open shop and browse
 game.modules.get("simple-shops-5e").api.openShop("Shop Name"); // open a specific shop
 game.modules.get("simple-shops-5e").api.openSell("Shop Name"); // sell to a specific shop
+game.modules.get("simple-shops-5e").api.openManager("Shop Name"); // GM: manage a shop's stock
 ```
 
 ## Customising

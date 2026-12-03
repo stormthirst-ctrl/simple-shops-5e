@@ -1,35 +1,55 @@
 /**
  * Simple Shops 5e — random shops, inns and services for dnd5e; buy and sell straight from the journal.
  */
-import { MODULE_ID, isShop, refreshShopPage } from "./utils.js";
+import { MODULE_ID, isShop, refreshShopPage, onStepClick } from "./utils.js";
 import { openGenerator } from "./generator.js";
 import { openShop, openSell, onDocumentClick } from "./ui.js";
 import { registerSocket } from "./purchase.js";
+import { openManager, addItemDialog, onDragOver, onDrop } from "./manage.js";
 
 Hooks.once("init", () => {
   // Public API, e.g. for macros:  game.modules.get("simple-shops-5e").api.openGenerator()
-  game.modules.get(MODULE_ID).api = { openGenerator, openShop, openSell };
+  game.modules.get(MODULE_ID).api = { openGenerator, openShop, openSell, openManager, addItemDialog };
 });
 
 Hooks.once("ready", async () => {
   registerSocket();
   document.addEventListener("click", onDocumentClick, true);
+  document.addEventListener("click", onStepClick, true); // − / + quantity buttons
+  // GM: drop items onto a shop journal (or the Manage Stock window) to stock them.
+  document.addEventListener("dragover", onDragOver, true);
+  document.addEventListener("drop", onDrop, true);
   if (game.users.activeGM?.isSelf) await migrateAndRefresh();
 });
 
-/** Add a "Shop Generator" button to the Journal sidebar (GM only). */
+/** Add "Shop Generator" and "Manage Shop Stock" buttons to the Journal sidebar (GM only). */
 Hooks.on("renderJournalDirectory", (app, html) => {
   if (!game.user.isGM) return;
   const el = html instanceof HTMLElement ? html : html?.[0];
   if (!el || el.querySelector(".ss-open-generator")) return;
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = "ss-open-generator";
-  button.innerHTML = `<i class="fa-solid fa-store"></i> Shop Generator`;
-  button.addEventListener("click", () => openGenerator());
+  const make = (cls, icon, label, fn) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = cls;
+    b.innerHTML = `<i class="fa-solid ${icon}"></i> ${label}`;
+    b.addEventListener("click", fn);
+    return b;
+  };
+  const buttons = [
+    make("ss-open-generator", "fa-store", "Shop Generator", () => openGenerator()),
+    make("ss-open-manager", "fa-boxes-stacked", "Manage Shop Stock", () => openManager())
+  ];
   const target = el.querySelector(".header-actions") ?? el.querySelector(".directory-header");
-  if (target) target.append(button);
-  else el.prepend(button);
+  if (target) target.append(...buttons);
+  else el.prepend(...buttons);
+});
+
+/** Add "Manage Shop Stock" to a shop journal's header menu (GM only). */
+Hooks.on("getHeaderControlsJournalEntrySheet", (app, controls) => {
+  if (!game.user.isGM || !isShop(app.document)) return;
+  const action = "ssManageStock";
+  if (app.options?.actions && !app.options.actions[action]) app.options.actions[action] = () => openManager(app.document);
+  controls.push({ icon: "fa-solid fa-boxes-stacked", label: "Manage Shop Stock", action, onClick: () => openManager(app.document) });
 });
 
 /**

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.1
+- Quantity boxes now have − and + buttons (Shift-click for 10 at a time), as well as typing a number. Applies to buying, the shopping cart, selling, adding stock, Manage Shop Stock and the generator's item count.
+
+## 1.3.0
+- Drag and drop: the GM can drag any item from the Items sidebar, a compendium or a character sheet onto a shop journal to stock it, choosing quantity and price. Dropping an item the shop already has adds to its stock.
+- New **Manage Shop Stock** window: change quantities and prices, remove goods, and edit, add or remove services. Items can be dropped onto it too. Open it from the Journal sidebar or the shop journal's header menu.
+
 ## 1.2.0
 - Shopkeepers now have an ancestry (human, dwarf, elf, halfling, gnome, half-orc, tiefling), each with its own name lists. Choose one in the generator or leave it on Random. The journal shows it, e.g. "kept by Brenna Granitebrow (dwarf)".
 - Many more shop names, from several patterns: "Thorne's Alehouse", "The Rusty Anchor", "The Hammer & Tongs", "The Copper Moon Enchantments" and more, with words to suit each shop type.

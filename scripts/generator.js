@@ -50,7 +50,7 @@ export async function openGenerator() {
     <div class="form-group"><label><strong>Shop</strong></label><select name="existing">${existingOptions}</select></div>
     <div class="form-group keep-opt" style="display:none"><label>Keep current stock (only change settings)</label><input type="checkbox" name="keepStock"></div>
     <div class="form-group"><label><strong>Shop type</strong></label><select name="shop">${shopOptions}</select></div>
-    <div class="form-group"><label class="count-label"><strong>Number of things offered</strong></label><input type="number" name="count" value="${val("count", 12)}" min="0" max="100"></div>
+    <div class="form-group"><label class="count-label"><strong>Number of things offered</strong></label><span class="ss-qty"><button type="button" class="ss-step" data-step="-1" tabindex="-1" aria-label="Fewer">&minus;</button><input type="number" name="count" value="${val("count", 12)}" min="0" max="100"><button type="button" class="ss-step" data-step="1" tabindex="-1" aria-label="More">+</button></span></div>
     <div class="form-group"><label>Shop name</label><input type="text" name="name" placeholder="Leave blank for random"></div>
     <div class="form-group"><label>Shopkeeper</label><input type="text" name="keeper" placeholder="Leave blank for random"></div>
     <div class="form-group"><label>Shopkeeper ancestry</label><select name="ancestry">${ancestryOptions}</select></div>
