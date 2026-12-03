@@ -1,0 +1,35 @@
+/* Simple Shops 5e */
+
+/* Buy / Browse & buy links inside shop journals */
+a.ss-buy,
+a.ss-browse {
+  cursor: pointer;
+  white-space: nowrap;
+  font-weight: bold;
+}
+a.ss-buy:hover,
+a.ss-browse:hover {
+  text-decoration: underline;
+}
+a.ss-buy i,
+a.ss-browse i {
+  margin-right: 0.2em;
+}
+
+/* Journal sidebar button */
+.ss-open-generator {
+  flex: 0 0 100%;
+}
+
+/* Shopping cart dialog */
+.ss-cart {
+  max-height: 420px;
+  overflow-y: auto;
+}
+
+/* Small explanatory text in the generator */
+.ss-hint {
+  margin-top: -0.25em;
+  font-size: 0.85em;
+  opacity: 0.8;
+}
