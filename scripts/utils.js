@@ -1,4 +1,4 @@
-import { CP, SHOPS, RARITIES, RARITY_PRICE, PHYSICAL_TYPES } from "./config.js";
+import { CP, SHOPS, RARITIES, RARITY_PRICE, PHYSICAL_TYPES, ANCESTRIES, SHOP_NAME_PATTERNS, SHOP_WORDS, SHOP_ADJECTIVES, SHOP_NOUNS } from "./config.js";
 
 export const MODULE_ID = "simple-shops-5e";
 export const SOCKET = `module.${MODULE_ID}`;
@@ -71,6 +71,37 @@ export const rootEl = dialog => {
   return root instanceof HTMLElement ? root : root?.[0];
 };
 
+/* ---------------- names ---------------- */
+
+/**
+ * A random shopkeeper.
+ * @param {string} [ancestry]  A key of ANCESTRIES, or "" / "random".
+ * @returns {{first: string, last: string, name: string, ancestry: string}}
+ */
+export function randomKeeper(ancestry = "") {
+  const keys = Object.keys(ANCESTRIES);
+  const key = ANCESTRIES[ancestry] ? ancestry : weightedPick(keys, k => ANCESTRIES[k].weight ?? 1);
+  const a = ANCESTRIES[key];
+  const first = pick(a.first);
+  const last = a.last?.length ? pick(a.last) : "";
+  return { first, last, name: [first, last].filter(Boolean).join(" "), ancestry: key };
+}
+
+/** A random shop name for a shop type and keeper. */
+export function randomShopName(type, keeper) {
+  const words = SHOP_WORDS[type] ?? ["Shop"];
+  const nouns = SHOP_NOUNS[type]?.length ? SHOP_NOUNS[type] : SHOP_NOUNS._default;
+  const noun = pick(nouns);
+  const noun2 = pick(nouns.filter(n => n !== noun).length ? nouns.filter(n => n !== noun) : nouns);
+  const first = keeper?.first || "Someone";
+  const surname = keeper?.last || first;
+  const [pattern] = weightedPick(SHOP_NAME_PATTERNS, p => p[1]);
+  return pattern
+    .replace("{surname}", surname).replace("{first}", first)
+    .replace("{word}", pick(words)).replace("{adj}", pick(SHOP_ADJECTIVES))
+    .replace("{noun2}", noun2).replace("{noun}", noun);
+}
+
 /* ---------------- selling ---------------- */
 
 /** What a shop buys from players: "none", "matching" (items like those it sells) or "anything". */
@@ -138,7 +169,9 @@ export function renderShop(shop) {
     ? `<a class="ss-buy" data-kind="${kind}" data-index="${i}"><i class="fa-solid fa-coins"></i> Buy</a>` : "";
   const stock = shop.stock.map((s, i) => ({ s, i })).filter(({ s }) => s.qty > 0);
 
-  let html = `<h2>${e(shop.name)}</h2>\n<p><em>${e(shop.label)}, kept by ${e(shop.keeper)}</em></p>\n`;
+  const who = shop.keeperAncestry && ANCESTRIES[shop.keeperAncestry]
+    ? `${e(shop.keeper)} (${e(ANCESTRIES[shop.keeperAncestry].label.toLowerCase())})` : e(shop.keeper);
+  let html = `<h2>${e(shop.name)}</h2>\n<p><em>${e(shop.label)}, kept by ${who}</em></p>\n`;
   const buying = (shop.buys ?? "none") !== "none";
   if (!shop.open) html += `<p><strong>Closed.</strong></p>\n`;
   else {

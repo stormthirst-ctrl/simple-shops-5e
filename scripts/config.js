@@ -130,18 +130,120 @@ export const RARITY_PRICE = { common: 100, uncommon: 400, rare: 4000, veryRare: 
 export const PHYSICAL_TYPES = ["weapon", "equipment", "consumable", "tool", "loot", "container"];
 export const CP = { cp: 1, sp: 10, ep: 50, gp: 100, pp: 1000 };
 
-export const FIRST = ["Aldric", "Brenna", "Corwin", "Dagny", "Elsbeth", "Fenwick", "Garrow", "Hesta", "Ivo", "Jorunn",
-  "Kellan", "Lisbet", "Marten", "Nessa", "Osric", "Petra", "Quill", "Rurik", "Sabine", "Tobin", "Ulla", "Varis", "Wendel", "Yrsa"];
-export const LAST = ["Ashdown", "Blackwater", "Coldbrook", "Dunmere", "Fairweather", "Greystone", "Hallow", "Ironfoot",
-  "Moorcroft", "Northwind", "Oakhart", "Redfern", "Saltmarsh", "Thorne", "Underbough", "Whitlock"];
-export const SHOP_WORDS = {
-  general: ["Provisions", "Sundries", "Trading Post", "Goods"], inn: ["Rest", "Tankard", "Hearth", "Lantern"],
-  potions: ["Phials", "Elixirs", "Potion Parlour", "Bubbling Cauldron"],
-  weapons: ["Armoury", "Blades & Bows", "Arms", "Edge & Point"],
-  hire: ["Coaching House", "Hiring Hall", "Couriers"], blacksmith: ["Forge", "Anvil", "Smithy", "Steelworks"],
-  fletcher: ["Fletchery", "Bow & Quiver", "Arrowsmith"], alchemist: ["Apothecary", "Remedies", "Tinctures", "Still"],
-  scribe: ["Quill & Ink", "Scriptorium", "Bindery"], tailor: ["Threads", "Outfitters", "Needle & Bolt"],
-  jeweller: ["Gems", "Facets", "Goldwork"], tools: ["Tinkery", "Workshop", "Gearworks"],
-  magic: ["Curios Arcane", "Wonders", "Enchantments"], anything: ["Curiosities", "Pawn & Trade", "Oddments"]
+/* =====================================================================
+ * SHOPKEEPER NAMES
+ * One entry per ancestry. weight = how often it's picked when "Random" is chosen.
+ * A shopkeeper is a random first name + a random surname (if the list has any).
+ * ===================================================================== */
+export const ANCESTRIES = {
+  human: {
+    label: "Human", weight: 50,
+    first: ["Aldric", "Brenna", "Corwin", "Dagny", "Elsbeth", "Fenwick", "Garrow", "Hesta", "Ivo", "Jorunn",
+      "Kellan", "Lisbet", "Marten", "Nessa", "Osric", "Petra", "Quill", "Rurik", "Sabine", "Tobin", "Ulla",
+      "Vesna", "Wendel", "Yrsa", "Agnes", "Bertram", "Cressida", "Desmond", "Edda", "Florian", "Greta",
+      "Hamish", "Imelda", "Jasper", "Katrin", "Leofric", "Maude", "Niall", "Odette", "Percival", "Rosalind",
+      "Silas", "Tamsin", "Ulric", "Verity", "Walter", "Ysolde", "Bram", "Clemence", "Godric", "Mirela", "Tybalt"],
+    last: ["Ashdown", "Blackwater", "Coldbrook", "Dunmere", "Fairweather", "Greystone", "Hallow", "Ironfoot",
+      "Moorcroft", "Northwind", "Oakhart", "Redfern", "Saltmarsh", "Thorne", "Underwood", "Whitlock",
+      "Barrowman", "Cobble", "Draycott", "Fennick", "Gilchrist", "Harrowgate", "Kettleby", "Lockwood",
+      "Marlowe", "Netherby", "Pennywhistle", "Quarrel", "Rookwood", "Shawcross", "Tallow", "Vance", "Wexley", "Yarrow"]
+  },
+  dwarf: {
+    label: "Dwarf", weight: 12,
+    first: ["Agna", "Borin", "Dagra", "Durgan", "Ebba", "Falkrin", "Grenna", "Hadrik", "Ilsa", "Korgan",
+      "Magda", "Norvik", "Orsa", "Brannoc", "Sigrun", "Thorvald", "Hallvard", "Svala", "Brunhild", "Gorm",
+      "Helga", "Kazrik", "Thyra", "Dunmar"],
+    last: ["Anvilheart", "Bronzebeard", "Coppervein", "Deepdelver", "Emberforge", "Flintfist", "Granitebrow",
+      "Hammerfall", "Ironhide", "Mithrilmane", "Boulderback", "Rockseeker", "Stonebraid", "Thunderkeg", "Coalbrow"]
+  },
+  elf: {
+    label: "Elf", weight: 10,
+    first: ["Aelindra", "Caelith", "Elowen", "Faerith", "Ilyndra", "Liathe", "Myrrin", "Nimeth", "Siriveth",
+      "Thessaly", "Vaelis", "Ysmera", "Aerowyn", "Calathir", "Elandor", "Galinor", "Isilmae", "Laerith",
+      "Saelwyn", "Tamarael"],
+    last: ["Amberleaf", "Dawnwhisper", "Eventide", "Moonfall", "Nightbloom", "Silverbough", "Starglade",
+      "Sunshadow", "Thornwillow", "Windsong", "Mistwalker", "Riverlight"]
+  },
+  halfling: {
+    label: "Halfling", weight: 10,
+    first: ["Bessa", "Corliss", "Dimple", "Elric", "Fennel", "Hob", "Juniper", "Kip", "Lettice", "Mungo", "Nettle",
+      "Olly", "Pip", "Posy", "Rollo", "Tansy", "Wilbur", "Bramble", "Clover", "Wren"],
+    last: ["Applebrook", "Bramblewick", "Buttercrust", "Goodmeadow", "Hillbottle", "Kettlewhistle", "Longhollow",
+      "Puddlefoot", "Quickfoot", "Teacosy", "Thistledown", "Burrowes", "Warmhearth"]
+  },
+  gnome: {
+    label: "Gnome", weight: 8,
+    first: ["Bimble", "Dabbin", "Fizzlewick", "Gubbin", "Jebbeth", "Lilibet", "Nim", "Ozzle", "Pockle",
+      "Quibble", "Sprocket", "Tinka", "Wizzle", "Zibbet"],
+    last: ["Cogsworth", "Fiddlegear", "Gizmotop", "Nibbleton", "Sparkspindle", "Tinkertop", "Whistlebolt",
+      "Brasskettle", "Copperpot", "Springheel"]
+  },
+  halfOrc: {
+    label: "Half-orc", weight: 6,
+    first: ["Brakka", "Dorga", "Garth", "Grisha", "Hruk", "Kerra", "Morg", "Ruta", "Shagga", "Torva", "Ulga", "Varg", "Yeva", "Zhar"],
+    last: ["Bonecrusher", "Broadtusk", "Ironjaw", "Redhand", "Skullsplitter", "Stoneback", "Grimtooth", "Ashfang"]
+  },
+  tiefling: {
+    label: "Tiefling", weight: 4,
+    first: ["Azkeli", "Belis", "Corvexa", "Draxis", "Ilvara", "Maelis", "Nyxara", "Seketh", "Vorrin",
+      "Xanthe", "Zethra", "Mercy", "Patience", "Solace", "Temperance", "Vigil", "Wander", "Ember", "Penance"],
+    last: []
+  }
 };
 
+/* =====================================================================
+ * SHOP NAMES
+ * A pattern is picked (by weight), then its {tokens} are filled in:
+ *   {surname} shopkeeper's surname (or first name if they have none)
+ *   {first}   shopkeeper's first name
+ *   {word}    a word for this shop type, from SHOP_WORDS
+ *   {adj}     an adjective from SHOP_ADJECTIVES
+ *   {noun} / {noun2}  two different nouns for this shop type, from SHOP_NOUNS
+ * ===================================================================== */
+export const SHOP_NAME_PATTERNS = [
+  ["{surname}'s {word}", 3],
+  ["The {adj} {noun}", 4],
+  ["The {noun} & {noun2}", 2],
+  ["{first}'s {word}", 1],
+  ["The {adj} {noun} {word}", 1]
+];
+
+export const SHOP_WORDS = {
+  general: ["Provisions", "Sundries", "Trading Post", "Goods", "Supply", "Emporium", "Mercantile"],
+  inn: ["Rest", "Tavern", "Inn", "Taproom", "Alehouse", "Lodge"],
+  potions: ["Phials", "Elixirs", "Potion Parlour", "Brews", "Draughts", "Tonics"],
+  weapons: ["Armoury", "Arms", "Blades", "Weaponsmith", "Arsenal"],
+  hire: ["Coaching House", "Hiring Hall", "Couriers", "Waystation"],
+  blacksmith: ["Forge", "Smithy", "Steelworks", "Ironworks"],
+  fletcher: ["Fletchery", "Bowyer", "Arrowsmith", "Archery"],
+  alchemist: ["Apothecary", "Remedies", "Tinctures", "Laboratory"],
+  scribe: ["Scriptorium", "Bindery", "Books", "Scrolls"],
+  tailor: ["Threads", "Outfitters", "Tailoring", "Haberdashery"],
+  jeweller: ["Gems", "Facets", "Goldwork", "Jewellers"],
+  tools: ["Tinkery", "Workshop", "Gearworks", "Tool Shop"],
+  magic: ["Curios Arcane", "Wonders", "Enchantments", "Arcanum"],
+  anything: ["Curiosities", "Pawn & Trade", "Oddments", "Bric-a-Brac"]
+};
+
+export const SHOP_ADJECTIVES = ["Rusty", "Silver", "Gilded", "Golden", "Copper", "Laughing", "Sleeping", "Crooked",
+  "Merry", "Black", "Red", "Wandering", "Weary", "Lucky", "Salty", "Broken", "Jolly", "Green", "Howling",
+  "Drunken", "Wise", "Hungry", "Painted", "Iron", "Blue", "Twisted", "Hidden", "Old", "Brass", "Thirsty"];
+
+export const SHOP_NOUNS = {
+  _default: ["Lantern", "Barrel", "Key", "Scale", "Wagon", "Bell", "Crown", "Coin", "Raven", "Fox"],
+  general: ["Barrel", "Lantern", "Scale", "Wagon", "Crate", "Bell", "Rope", "Satchel", "Candle", "Ledger", "Mule"],
+  inn: ["Anchor", "Flagon", "Goose", "Stag", "Lantern", "Barrel", "Hound", "Crown", "Kettle", "Wyvern", "Boar",
+    "Mermaid", "Fiddler", "Wheel", "Ox", "Tankard", "Griffin", "Hearth", "Cockerel", "Dragon", "Pig", "Owl"],
+  potions: ["Phial", "Cauldron", "Mortar", "Toad", "Moon", "Mandrake", "Alembic", "Owl", "Serpent", "Flask", "Newt", "Willow"],
+  weapons: ["Blade", "Anvil", "Shield", "Arrow", "Hammer", "Spear", "Axe", "Gauntlet", "Sword", "Helm", "Mace", "Bow"],
+  blacksmith: ["Anvil", "Hammer", "Tongs", "Bellows", "Horseshoe", "Gauntlet", "Ingot", "Helm", "Furnace"],
+  fletcher: ["Arrow", "Bow", "Quiver", "Feather", "Hawk", "Target", "Yew", "Bolt"],
+  alchemist: ["Mortar", "Pestle", "Alembic", "Phial", "Salamander", "Toad", "Mandrake", "Retort", "Crucible"],
+  scribe: ["Quill", "Inkwell", "Scroll", "Candle", "Owl", "Page", "Seal", "Lectern"],
+  tailor: ["Needle", "Thimble", "Spindle", "Bolt", "Button", "Loom", "Cloak", "Ribbon"],
+  jeweller: ["Ring", "Gem", "Crown", "Pearl", "Locket", "Diamond", "Chalice", "Magpie"],
+  tools: ["Cog", "Spanner", "Hammer", "Gear", "Spring", "Lever", "Wheel", "Chisel"],
+  magic: ["Star", "Moon", "Orb", "Wand", "Comet", "Eye", "Rune", "Familiar", "Mirror"],
+  anything: ["Magpie", "Jackdaw", "Trinket", "Chest", "Key", "Lamp", "Bottle", "Box"],
+  hire: ["Wheel", "Horse", "Road", "Wagon", "Milestone", "Horn", "Signpost"]
+};

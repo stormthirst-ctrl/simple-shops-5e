@@ -35,6 +35,7 @@ Open the **Journal** sidebar and click **Shop Generator**. Choose:
 | Shop type | Inn, Potions, Weapons, General Store, plus more types (Blacksmith, Alchemist, Magic Emporium…) |
 | Number of things offered | Items on the shelves, or for the Inn, things on the menu |
 | Shop name / Shopkeeper | Leave blank for random |
+| Shopkeeper ancestry | Random (weighted, mostly human) or a specific ancestry, shown in the shop journal |
 | Price markup | 100% = book price. Each item also varies by up to ±10% |
 | Open for business | Closed shops are hidden from players |
 | Players can buy without a GM online | See *How buying works* below |
@@ -68,7 +69,7 @@ game.modules.get("simple-shops-5e").api.openSell("Shop Name"); // sell to a spec
 
 ## Customising
 
-Shop types, inn menus, services, prices and random names live in `scripts/config.js`. Each shop type has a filter (which items it sells) and an optional list of services.
+Shop types, inn menus, services, prices, shopkeeper name lists (by ancestry) and shop-name patterns live in `scripts/config.js`. Each shop type has a filter (which items it sells) and an optional list of services.
 
 ## Licence
 

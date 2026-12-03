@@ -1,8 +1,8 @@
 import {
   MENU, SHOW_MORE_TYPES, DEFAULT_PACKS, SHOPS, RARITIES, RARITY_LABEL, RARITY_WEIGHT, RARITY_PRICE,
-  PHYSICAL_TYPES, CP, FIRST, LAST, SHOP_WORDS
+  PHYSICAL_TYPES, CP, ANCESTRIES
 } from "./config.js";
-import { MODULE_ID, esc, pick, rint, shuffle, weightedPick, parsePrice, getShop, isShop, rootEl, renderShop, BUY_POLICIES, defaultBuyPolicy } from "./utils.js";
+import { MODULE_ID, esc, pick, rint, shuffle, weightedPick, parsePrice, getShop, isShop, rootEl, renderShop, BUY_POLICIES, defaultBuyPolicy, randomKeeper, randomShopName } from "./utils.js";
 
 /**
  * Open the Shop Generator (GM only). Creates a new shop journal or restocks an existing one.
@@ -42,6 +42,9 @@ export async function openGenerator() {
   const buyOptions = Object.entries(BUY_POLICIES)
     .map(([k, v]) => `<option value="${k}" ${defaultBuyPolicy(firstType) === k ? "selected" : ""}>${v}</option>`).join("");
 
+  const ancestryOptions = `<option value="">Random</option>` +
+    Object.entries(ANCESTRIES).map(([k, a]) => `<option value="${k}">${esc(a.label)}</option>`).join("");
+
   const content = `
     <div style="max-height:65vh;overflow-y:auto;padding-right:6px">
     <div class="form-group"><label><strong>Shop</strong></label><select name="existing">${existingOptions}</select></div>
@@ -50,6 +53,7 @@ export async function openGenerator() {
     <div class="form-group"><label class="count-label"><strong>Number of things offered</strong></label><input type="number" name="count" value="${val("count", 12)}" min="0" max="100"></div>
     <div class="form-group"><label>Shop name</label><input type="text" name="name" placeholder="Leave blank for random"></div>
     <div class="form-group"><label>Shopkeeper</label><input type="text" name="keeper" placeholder="Leave blank for random"></div>
+    <div class="form-group"><label>Shopkeeper ancestry</label><select name="ancestry">${ancestryOptions}</select></div>
     <div class="form-group"><label>Price markup (%)</label><input type="number" name="markup" value="${Math.round(val("markup", 1) * 100)}" min="1" max="1000"></div>
     <div class="form-group"><label>Open for business</label><input type="checkbox" name="open" ${chk("open", true)}></div>
     <div class="form-group"><label>Players can buy without a GM online</label><input type="checkbox" name="noGM" ${chk("noGM", false)}></div>
@@ -102,6 +106,7 @@ export async function openGenerator() {
           if (type) f.shop.value = type;
           f.name.value = j.name;
           f.keeper.value = s.keeper ?? "";
+          f.ancestry.value = s.keeperAncestry ?? "";
           f.count.value = set.count ?? (s.stock.length || s.services.length || 12);
           f.count.dataset.touched = "1";
           if (set.markup) f.markup.value = Math.round(set.markup * 100);
@@ -124,7 +129,7 @@ export async function openGenerator() {
         const f = button.form.elements;
         return {
           existing: f.existing.value,
-          shop: f.shop.value, name: f.name.value.trim(), keeper: f.keeper.value.trim(),
+          shop: f.shop.value, name: f.name.value.trim(), keeper: f.keeper.value.trim(), ancestry: f.ancestry.value,
           count: Math.max(0, Number(f.count.value) || 0),
           allowMagic: f.allowMagic.checked, magicPct: Number(f.magicPct.value) || 0,
           maxRarity: f.maxRarity.value, markup: (Number(f.markup.value) || 100) / 100,
@@ -137,9 +142,9 @@ export async function openGenerator() {
     }, { action: "cancel", label: "Cancel" }]
   });
   if (!opts || opts === "cancel") return;
-  const { existing: _e, name: _n, keeper: _k, custom: _c, keepStock: _s, buys: _b, ...remember } = opts;
+  const { existing: _e, name: _n, keeper: _k, ancestry: _a, custom: _c, keepStock: _s, buys: _b, ...remember } = opts;
   await game.user.setFlag(MODULE_ID, "generatorLast", remember);
-  const { existing: _x, name: _y, keeper: _z, keepStock: _w, ...settings } = opts; // saved with the shop for regenerating
+  const { existing: _x, name: _y, keeper: _z, ancestry: _v, keepStock: _w, ...settings } = opts; // saved with the shop for regenerating
   // "Keep current stock": reuse the existing goods and services, only apply the new settings.
   const kept = opts.keepStock && opts.existing ? getShop(game.journal.get(opts.existing)) : null;
 
@@ -251,11 +256,16 @@ export async function openGenerator() {
 
   /* ---------------- save ---------------- */
   let journal = opts.existing ? game.journal.get(opts.existing) : null;
-  const keeper = opts.keeper || `${pick(FIRST)} ${pick(LAST)}`;
-  const name = opts.name || journal?.name || `${keeper.split(" ").pop()}'s ${pick(SHOP_WORDS[opts.shop] ?? ["Shop"])}`;
+  // A typed shopkeeper keeps the chosen ancestry (or none if "Random"); a blank one is generated.
+  const rolled = randomKeeper(opts.ancestry);
+  const typed = opts.keeper ? { first: opts.keeper.split(" ")[0], last: opts.keeper.split(" ").slice(1).join(" "), name: opts.keeper } : null;
+  const keeperInfo = typed ?? rolled;
+  const keeper = keeperInfo.name;
+  const keeperAncestry = typed ? (opts.ancestry || "") : rolled.ancestry;
+  const name = opts.name || journal?.name || randomShopName(opts.shop, keeperInfo);
 
   const shop = {
-    name, keeper, label: shopDef.label, open: opts.open, settings,
+    name, keeper, keeperAncestry, label: shopDef.label, open: opts.open, settings,
     buys: opts.buys, buyPct: opts.buyPct,
     stock: kept ? kept.stock : [...stock.values()].sort((a, b) => (!!a.rarity - !!b.rarity) || a.name.localeCompare(b.name)),
     services: kept ? kept.services : services

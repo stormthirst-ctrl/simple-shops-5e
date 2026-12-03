@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0
+- Shopkeepers now have an ancestry (human, dwarf, elf, halfling, gnome, half-orc, tiefling), each with its own name lists. Choose one in the generator or leave it on Random. The journal shows it, e.g. "kept by Brenna Granitebrow (dwarf)".
+- Many more shop names, from several patterns: "Thorne's Alehouse", "The Rusty Anchor", "The Hammer & Tongs", "The Copper Moon Enchantments" and more, with words to suit each shop type.
+- All names are original. Edit them in `scripts/config.js` (ANCESTRIES, SHOP_NAME_PATTERNS, SHOP_WORDS, SHOP_ADJECTIVES, SHOP_NOUNS).
+
 ## 1.1.0
 - Selling: players can sell items to shops from the new **Sell items** button.
 - Each shop has a **Buys from players** setting (not buying / items like those it sells / anything of value) and a **Pays (% of value)** setting, default 50%. Inns and service counters don't buy by default.
