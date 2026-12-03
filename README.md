@@ -19,7 +19,7 @@ Random shops, inns and service counters for **D&D 5e** in Foundry VTT, with buyi
 In Foundry: **Add-on Modules > Install Module**, paste this manifest URL and click Install:
 
 ```
-https://github.com/YOUR-GITHUB-NAME/simple-shops-5e/releases/latest/download/module.json
+https://github.com/stormthirst-ctrl/simple-shops-5e/releases/latest/download/module.json
 ```
 
 Then enable **Simple Shops 5e** in your world.
