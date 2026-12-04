@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.6.2
+- Fixed: shops generated before any portrait images existed were treated as "No portrait" and never got one. "No portrait" is now stored separately.
+- When the GM loads the world, shops without a portrait (and not set to "No portrait") get one from the portrait folders.
+- New check: `game.modules.get("simple-shops-5e").api.checkPortraits()` lists the portrait folders Foundry can see and how many images are in each.
+
 ## 1.6.1
 - Portrait folders now include ancestry + shop type subfolders (e.g. `dwarf/inn`) for the four main shop types, both in the module's defaults and in "Create portrait folders".
 

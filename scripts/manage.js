@@ -173,7 +173,7 @@ export async function openManager(journal = null) {
     position: { width: 600 },
     content: `
       <div class="ss-manager" data-journal="${journal.id}">
-        ${portraitField(shop.portrait ?? "", shop.portrait === null && "portrait" in shop)}
+        ${portraitField(shop.portrait ?? "", !!shop.noPortrait)}
         <p class="ss-dropzone"><i class="fa-solid fa-hand-pointer"></i> Drag items here, or onto the shop journal, from the Items sidebar, a compendium or a character sheet to add them.</p>
         <div class="ss-cart">
           <h3>Goods</h3>
@@ -218,7 +218,7 @@ export async function openManager(journal = null) {
   const current = getShop(journal);
   const portrait = res.noPortrait ? null
     : (res.portrait || await randomPortrait(current.keeperAncestry, current.settings?.shop ?? null));
-  await journal.setFlag(MODULE_ID, "shop", { ...current, stock: res.stock, services: res.services, portrait });
+  await journal.setFlag(MODULE_ID, "shop", { ...current, stock: res.stock, services: res.services, portrait, noPortrait: !!res.noPortrait });
   await refreshShopPage(journal);
   ui.notifications.info(`${shop.name}: stock saved.`);
 }

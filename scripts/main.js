@@ -6,12 +6,12 @@ import { openGenerator } from "./generator.js";
 import { openShop, openSell, onDocumentClick } from "./ui.js";
 import { registerSocket } from "./purchase.js";
 import { openManager, addItemDialog, onDragOver, onDrop } from "./manage.js";
-import { registerPortraitSetting, createPortraitFolders, randomPortrait } from "./portraits.js";
+import { registerPortraitSetting, createPortraitFolders, randomPortrait, fillMissingPortraits, checkPortraits } from "./portraits.js";
 
 Hooks.once("init", () => {
   registerPortraitSetting();
   // Public API, e.g. for macros:  game.modules.get("simple-shops-5e").api.openGenerator()
-  game.modules.get(MODULE_ID).api = { openGenerator, openShop, openSell, openManager, addItemDialog, createPortraitFolders, randomPortrait };
+  game.modules.get(MODULE_ID).api = { openGenerator, openShop, openSell, openManager, addItemDialog, createPortraitFolders, randomPortrait, fillMissingPortraits, checkPortraits };
 });
 
 Hooks.once("ready", async () => {
@@ -21,7 +21,10 @@ Hooks.once("ready", async () => {
   // GM: drop items onto a shop journal (or the Manage Stock window) to stock them.
   document.addEventListener("dragover", onDragOver, true);
   document.addEventListener("drop", onDrop, true);
-  if (game.users.activeGM?.isSelf) await migrateAndRefresh();
+  if (game.users.activeGM?.isSelf) {
+    await migrateAndRefresh();
+    await fillMissingPortraits();
+  }
 });
 
 /** Add "Shop Generator" and "Manage Shop Stock" buttons to the Journal sidebar (GM only). */

@@ -2,7 +2,7 @@
   "id": "simple-shops-5e",
   "title": "Simple Shops 5e",
   "description": "Generate random shops, inns and service counters for D&D 5e. Players buy and sell straight from the shop journal; gold, inventory and stock update automatically. Free, no dependencies.",
-  "version": "1.6.1",
+  "version": "1.6.2",
   "authors": [
     {
       "name": "Andrew"

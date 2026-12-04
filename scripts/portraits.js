@@ -10,7 +10,7 @@
  *   <ancestry>/<type>  →  <ancestry>  →  <type>  →  the main folder.
  */
 import { ANCESTRIES, SHOPS, MENU } from "./config.js";
-import { MODULE_ID, pick } from "./utils.js";
+import { MODULE_ID, pick, getShop, isShop, refreshShopPage } from "./utils.js";
 
 const IMAGE = /\.(png|jpe?g|webp|gif|avif|svg)$/i;
 
@@ -113,4 +113,55 @@ export function wirePortraitField(el) {
   const button = el?.querySelector(".ss-browse-image");
   const input = el?.querySelector('input[name="portrait"]');
   if (button && input) button.addEventListener("click", ev => { ev.preventDefault(); browseImage(input); });
+}
+
+/** Shop type key for a shop (newer shops store it; older ones are matched by label). */
+const shopType = shop => shop.settings?.shop ?? Object.keys(SHOPS).find(k => SHOPS[k].label === shop.label) ?? null;
+
+/**
+ * Give a random portrait to every shop that has none (and isn't set to "No portrait").
+ * Runs for the GM when the world loads, so shops made before images were added catch up.
+ * @returns {Promise<number>} how many shops got a portrait
+ */
+export async function fillMissingPortraits() {
+  let filled = 0;
+  for (const j of game.journal.filter(isShop)) {
+    const shop = getShop(j);
+    if (shop.portrait || shop.noPortrait) continue;
+    const portrait = await randomPortrait(shop.keeperAncestry, shopType(shop));
+    if (!portrait) continue;
+    await j.setFlag(MODULE_ID, "shop", { ...shop, portrait });
+    await refreshShopPage(j);
+    filled++;
+  }
+  if (filled) console.log(`${MODULE_ID} | gave portraits to ${filled} shop(s)`);
+  return filled;
+}
+
+/**
+ * Report which portrait folders Foundry can see and how many images each has.
+ * Run from the console or a macro:  game.modules.get("simple-shops-5e").api.checkPortraits()
+ */
+export async function checkPortraits() {
+  const FP = FilePickerImpl();
+  const rows = [];
+  const scan = async (label, dir, depth = 0) => {
+    try {
+      const r = await FP.browse("data", dir);
+      const images = (r?.files ?? []).filter(f => IMAGE.test(f)).length;
+      rows.push({ source: label, folder: dir, images });
+      if (depth < 2) for (const sub of r?.dirs ?? []) await scan(label, sub, depth + 1);
+    } catch (err) {
+      rows.push({ source: label, folder: dir, images: `not found (${err?.message ?? err})` });
+    }
+  };
+  const base = portraitBase();
+  if (base) await scan("Your folder", base);
+  else rows.push({ source: "Your folder", folder: "(setting is blank)", images: "-" });
+  if (game.settings.get(MODULE_ID, "useDefaultPortraits")) await scan("Module defaults", DEFAULT_PORTRAITS);
+  else rows.push({ source: "Module defaults", folder: "(turned off in settings)", images: "-" });
+  console.table(rows);
+  const total = rows.reduce((t, r) => t + (typeof r.images === "number" ? r.images : 0), 0);
+  ui.notifications.info(`Shop portraits: found ${total} image(s) in ${rows.filter(r => typeof r.images === "number").length} folder(s). Details in the console (F12).`);
+  return rows;
 }

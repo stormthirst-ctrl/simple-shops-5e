@@ -113,7 +113,7 @@ export async function openGenerator() {
           f.keeper.value = s.keeper ?? "";
           f.ancestry.value = s.keeperAncestry ?? "";
           f.portrait.value = s.portrait ?? "";
-          f.noPortrait.checked = s.portrait === null && "portrait" in s;
+          f.noPortrait.checked = !!s.noPortrait;
           f.count.value = set.count ?? (s.stock.length || s.services.length || 12);
           f.count.dataset.touched = "1";
           if (set.markup) f.markup.value = Math.round(set.markup * 100);
@@ -274,7 +274,7 @@ export async function openGenerator() {
   const portrait = opts.noPortrait ? null : (opts.portrait || await randomPortrait(keeperAncestry, opts.shop));
 
   const shop = {
-    name, keeper, keeperAncestry, portrait, label: shopDef.label, open: opts.open, settings,
+    name, keeper, keeperAncestry, portrait, noPortrait: !!opts.noPortrait, label: shopDef.label, open: opts.open, settings,
     buys: opts.buys, buyPct: opts.buyPct,
     stock: kept ? kept.stock : [...stock.values()].sort((a, b) => (!!a.rarity - !!b.rarity) || a.name.localeCompare(b.name)),
     services: kept ? kept.services : services
