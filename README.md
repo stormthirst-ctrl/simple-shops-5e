@@ -61,7 +61,7 @@ You can also choose any image with the file browser (generator or Manage Shop St
 
 ### About the default portraits
 
-The default portraits in the `portraits/` folder were generated with an AI image tool (**[name the tool you used here]**).
+The default portraits in the `portraits/` folder were generated with Co-Pilot and ChatGPT, and Stable Diffusion.
 
 To the extent that any copyright or similar rights exist in them, the author dedicates them to the public domain under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). You may use, copy, modify and share them for any purpose, commercial or not, without asking permission or giving credit. This applies to the portraits only; the module's code is under the MIT licence.
 
