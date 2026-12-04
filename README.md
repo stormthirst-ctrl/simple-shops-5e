@@ -36,6 +36,7 @@ Open the **Journal** sidebar and click **Shop Generator**. Choose:
 | Number of things offered | Items on the shelves, or for the Inn, things on the menu |
 | Shop name / Shopkeeper | Leave blank for random |
 | Shopkeeper ancestry | Random (weighted, mostly human) or a specific ancestry, shown in the shop journal |
+| Shopkeeper portrait | Blank for a random one from your portrait folders, or pick an image; or tick No portrait |
 | Price markup | 100% = book price. Each item also varies by up to ±10% |
 | Open for business | Closed shops are hidden from players |
 | Players can buy without a GM online | See *How buying works* below |
@@ -48,14 +49,32 @@ Open the **Journal** sidebar and click **Shop Generator**. Choose:
 
 Shops are saved as journal entries in a **Shops** folder. Show them to players like any other journal.
 
+## Shopkeeper portraits
+
+Each shop can show a portrait of its shopkeeper at the top of the page. The module comes with a set of default portraits, and you can add your own. Your images are always used first; the defaults fill in when your folders have nothing suitable (turn this off in the settings).
+
+1. In the Shop Generator, click **Create portrait folders**. This makes `shop-portraits/` in your Foundry Data folder, with a subfolder for each ancestry (`human`, `dwarf`, `elf`, `halfling`, `gnome`, `half-orc`, `tiefling`) and each shop type (`inn`, `potions`, `weapons`, `general`…).
+2. Put images in them. Each ancestry folder also has subfolders for the main shop types (`dwarf/inn/`, `dwarf/potions/` …) for the best match; add others the same way if you like.
+3. New shops pick a random portrait from the most specific folder that has images: `<ancestry>/<type>`, then `<ancestry>`, then `<type>`, then `shop-portraits/` itself.
+
+You can also choose any image with the file browser (generator or Manage Shop Stock), or tick **No portrait**. The folder is set in **Configure Settings → Simple Shops 5e**; leave it blank to turn random portraits off.
+
+### About the default portraits
+
+The default portraits in the `portraits/` folder were generated with an AI image tool (**[name the tool you used here]**).
+
+To the extent that any copyright or similar rights exist in them, the author dedicates them to the public domain under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). You may use, copy, modify and share them for any purpose, commercial or not, without asking permission or giving credit. This applies to the portraits only; the module's code is under the MIT licence.
+
 ## Adding and editing stock (GM)
 
-- **Drag and drop:** drag any item from the Items sidebar, a compendium or a character sheet onto an open shop journal. Choose a quantity and price (pre-filled with the book price times the shop's markup). If the shop already stocks it, the quantity is added.
+- **Drag and drop:** drag any item from the Items sidebar or a compendium onto an open shop journal. (Dragging from a character sheet asks whether to sell it for that character or just stock the shop.) Choose a quantity and price (pre-filled with the book price times the shop's markup). If the shop already stocks it, the quantity is added.
 - **Manage Shop Stock:** from the Journal sidebar button or the shop journal's header menu. Edit quantities and prices, remove goods, and edit, add or remove services. You can drop items onto this window too.
 
 ## Selling
 
-Shops that are buying show a **Sell items** button. Players pick a character, see every item that shop will take with its offer, choose quantities and sell. Coins go straight onto their sheet, and the items go onto the shop's shelves at its normal markup. Magic items with no listed price are valued by rarity. Equipped items can be sold, after a confirmation.
+**Drag to sell:** drag an item from your character sheet onto a shop journal. You'll see the shop's offer and choose how many to sell before anything happens.
+
+Shops that are buying also show a **Sell items** button. Players pick a character, see every item that shop will take with its offer, choose quantities and sell. Coins go straight onto their sheet, and the items go onto the shop's shelves at its normal markup. Magic items with no listed price are valued by rarity. Equipped items can be sold, after a confirmation.
 
 ## How buying and selling work
 
@@ -79,4 +98,5 @@ Shop types, inn menus, services, prices, shopkeeper name lists (by ancestry) and
 
 ## Licence
 
-MIT. See [LICENSE](LICENSE).
+Code: MIT. See [LICENSE](LICENSE).
+Default portraits: CC0 1.0 (public domain dedication). See *About the default portraits*.

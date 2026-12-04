@@ -66,3 +66,14 @@ a.ss-browse i {
   font-weight: bold;
   cursor: pointer;
 }
+
+/* Shopkeeper portrait at the top of a shop page */
+img.ss-portrait {
+  float: right;
+  max-width: 180px;
+  max-height: 220px;
+  margin: 0 0 0.5em 1em;
+  border: none;
+  border-radius: 6px;
+  object-fit: cover;
+}

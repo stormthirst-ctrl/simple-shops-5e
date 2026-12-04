@@ -171,7 +171,8 @@ export function renderShop(shop) {
 
   const who = shop.keeperAncestry && ANCESTRIES[shop.keeperAncestry]
     ? `${e(shop.keeper)} (${e(ANCESTRIES[shop.keeperAncestry].label.toLowerCase())})` : e(shop.keeper);
-  let html = `<h2>${e(shop.name)}</h2>\n<p><em>${e(shop.label)}, kept by ${who}</em></p>\n`;
+  let html = shop.portrait ? `<p><img class="ss-portrait" src="${e(shop.portrait)}" alt="${e(shop.keeper)}"></p>\n` : "";
+  html += `<h2>${e(shop.name)}</h2>\n<p><em>${e(shop.label)}, kept by ${who}</em></p>\n`;
   const buying = (shop.buys ?? "none") !== "none";
   if (!shop.open) html += `<p><strong>Closed.</strong></p>\n`;
   else {

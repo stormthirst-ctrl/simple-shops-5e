@@ -3,7 +3,8 @@
  */
 import { RARITY_LABEL } from "./config.js";
 import { MODULE_ID, esc, fmt, parsePrice, getShop, isShop, rootEl, itemValueCp, itemEntry, refreshShopPage } from "./utils.js";
-import { journalFromEl } from "./ui.js";
+import { journalFromEl, quickSell } from "./ui.js";
+import { portraitField, wirePortraitField, randomPortrait } from "./portraits.js";
 
 const DialogV2 = () => foundry.applications.api.DialogV2;
 const TextEditorImpl = () => foundry.applications?.ux?.TextEditor?.implementation ?? globalThis.TextEditor;
@@ -27,13 +28,11 @@ function shopFromDropTarget(el) {
 /* ---------------- drag and drop ---------------- */
 
 export function onDragOver(event) {
-  if (!game.user.isGM) return;
   if (!shopFromDropTarget(event.target)) return;
-  event.preventDefault(); // allow the drop
+  event.preventDefault(); // allow the drop (GM: stock items; players: sell items)
 }
 
 export async function onDrop(event) {
-  if (!game.user.isGM) return;
   const journal = shopFromDropTarget(event.target);
   if (!journal) return;
 
@@ -44,14 +43,37 @@ export async function onDrop(event) {
 
   event.preventDefault();
   event.stopPropagation();
+  const onManager = event.target.closest?.(".ss-manager")?.closest(".application");
   const item = await fromUuid(data.uuid).catch(() => null);
   if (!item) return ui.notifications.warn("Couldn't load that item.");
+  const owner = item.parent?.documentName === "Actor" ? item.parent : null;
+
+  // Players: dropping an item from their own sheet sells it.
+  if (!game.user.isGM) {
+    if (!owner || !owner.isOwner) return ui.notifications.warn("To sell, drag an item from your character sheet onto the shop.");
+    return quickSell(journal, item);
+  }
+
+  // GM dropping from a character sheet: sell for that character, or just stock the shop?
+  if (owner && !onManager) {
+    const choice = await DialogV2().wait({
+      window: { title: item.name },
+      content: `<p><strong>${esc(item.name)}</strong> belongs to <strong>${esc(owner.name)}</strong>. What would you like to do?</p>`,
+      rejectClose: false,
+      buttons: [
+        { action: "sell", label: `Sell it for ${owner.name}`, icon: "fa-solid fa-hand-holding-dollar", default: true },
+        { action: "stock", label: "Just stock the shop", icon: "fa-solid fa-boxes-stacked" },
+        { action: "cancel", label: "Cancel" }
+      ]
+    });
+    if (choice === "sell") return quickSell(journal, item);
+    if (choice !== "stock") return;
+  }
 
   const added = await addItemDialog(journal, item);
   // If the drop was onto the Manage Stock window, reopen it so it shows the new row.
-  const managerApp = event.target.closest?.(".ss-manager")?.closest(".application");
-  if (added && managerApp) {
-    await foundry.applications.instances?.get(managerApp.id)?.close();
+  if (added && onManager) {
+    await foundry.applications.instances?.get(onManager.id)?.close();
     openManager(journal);
   }
 }
@@ -151,6 +173,7 @@ export async function openManager(journal = null) {
     position: { width: 600 },
     content: `
       <div class="ss-manager" data-journal="${journal.id}">
+        ${portraitField(shop.portrait ?? "", shop.portrait === null && "portrait" in shop)}
         <p class="ss-dropzone"><i class="fa-solid fa-hand-pointer"></i> Drag items here, or onto the shop journal, from the Items sidebar, a compendium or a character sheet to add them.</p>
         <div class="ss-cart">
           <h3>Goods</h3>
@@ -163,6 +186,7 @@ export async function openManager(journal = null) {
         <p class="hint ss-hint">Prices: gp (e.g. 0.4) or written out (e.g. 4 sp). Quantity 0 hides an item until restocked.</p>
       </div>`,
     rejectClose: false,
+    render: (event, dialog) => wirePortraitField(rootEl(dialog)),
     buttons: [{
       action: "save", label: "Save", icon: "fa-solid fa-floppy-disk", default: true,
       callback: (e, b) => {
@@ -185,13 +209,16 @@ export async function openManager(journal = null) {
         // Keep services with the same heading together.
         const order = [...new Set(services.map(s => s.cat))];
         services.sort((a, b) => order.indexOf(a.cat) - order.indexOf(b.cat));
-        return { stock, services };
+        return { stock, services, portrait: f.portrait.value.trim(), noPortrait: f.noPortrait.checked };
       }
     }, { action: "cancel", label: "Cancel" }]
   });
   if (!res || typeof res !== "object") return;
 
-  await journal.setFlag(MODULE_ID, "shop", { ...getShop(journal), stock: res.stock, services: res.services });
+  const current = getShop(journal);
+  const portrait = res.noPortrait ? null
+    : (res.portrait || await randomPortrait(current.keeperAncestry, current.settings?.shop ?? null));
+  await journal.setFlag(MODULE_ID, "shop", { ...current, stock: res.stock, services: res.services, portrait });
   await refreshShopPage(journal);
   ui.notifications.info(`${shop.name}: stock saved.`);
 }

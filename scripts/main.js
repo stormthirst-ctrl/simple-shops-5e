@@ -6,10 +6,12 @@ import { openGenerator } from "./generator.js";
 import { openShop, openSell, onDocumentClick } from "./ui.js";
 import { registerSocket } from "./purchase.js";
 import { openManager, addItemDialog, onDragOver, onDrop } from "./manage.js";
+import { registerPortraitSetting, createPortraitFolders, randomPortrait } from "./portraits.js";
 
 Hooks.once("init", () => {
+  registerPortraitSetting();
   // Public API, e.g. for macros:  game.modules.get("simple-shops-5e").api.openGenerator()
-  game.modules.get(MODULE_ID).api = { openGenerator, openShop, openSell, openManager, addItemDialog };
+  game.modules.get(MODULE_ID).api = { openGenerator, openShop, openSell, openManager, addItemDialog, createPortraitFolders, randomPortrait };
 });
 
 Hooks.once("ready", async () => {

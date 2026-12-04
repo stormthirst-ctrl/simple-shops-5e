@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.6.1
+- Portrait folders now include ancestry + shop type subfolders (e.g. `dwarf/inn`) for the four main shop types, both in the module's defaults and in "Create portrait folders".
+
+## 1.6.0
+- Default shopkeeper portraits ship with the module (in `portraits/`, same folder layout) and are used when your own portrait folders have nothing suitable.
+- New setting: "Use the module's default portraits" (on by default).
+
+## 1.5.0
+- Shopkeeper portraits at the top of each shop page.
+- Random portraits from your own image folders, matched to the shopkeeper's ancestry and the shop type (most specific folder first: `dwarf/inn`, then `dwarf`, then `inn`, then the main folder).
+- "Create portrait folders" link in the Shop Generator sets up one folder per ancestry and shop type.
+- Choose any image with the file browser, or tick "No portrait", in the generator or Manage Shop Stock.
+- New world setting: Shopkeeper portrait folder (default `shop-portraits`; blank turns random portraits off).
+
+## 1.4.0
+- Drag to sell: players can drag an item from their character sheet onto a shop journal. A confirmation shows the shop's offer, lets them choose how many, and shows the total before selling. Items the shop won't buy are refused with the reason.
+- When the GM drags an item from a character sheet onto a shop, they choose between selling it for that character or just stocking the shop.
+
 ## 1.3.1
 - Quantity boxes now have − and + buttons (Shift-click for 10 at a time), as well as typing a number. Applies to buying, the shopping cart, selling, adding stock, Manage Shop Stock and the generator's item count.
 

@@ -257,3 +257,51 @@ export async function openSell(journal) {
   }
   return requestSale({ journalId: journal.id, actorId: res.actor.id, items: res.items });
 }
+
+/**
+ * Sell one item (dropped from a character sheet) to a shop, after confirming the price.
+ * @param {JournalEntry} journal
+ * @param {Item} item  An item owned by a character.
+ */
+export async function quickSell(journal, item) {
+  const shop = getShop(journal);
+  const actor = item?.parent;
+  if (!shop || !actor) return;
+  if (!shop.open && !game.user.isGM) return ui.notifications.warn(`${shop.name} is closed.`);
+  const res0 = sellOffer(shop, item);
+  if (res0.reason) return ui.notifications.warn(`${shop.name}: ${res0.reason}`);
+
+  const offer = res0.offer;
+  const have = Number(item.system.quantity) || 1;
+  const equipped = item.system.equipped
+    ? `<p><i class="fa-solid fa-triangle-exclamation"></i> ${esc(actor.name)} has this equipped.</p>` : "";
+
+  const qty = await DialogV2().wait({
+    window: { title: `Sell: ${item.name}` },
+    position: { width: 420 },
+    content: `
+      <p><strong>${esc(shop.keeper)}</strong> of <em>${esc(shop.name)}</em> offers
+      <strong>${fmt(offer)}</strong> each for ${esc(actor.name)}'s <strong>${esc(item.name)}</strong>.</p>
+      ${equipped}
+      ${have > 1 ? `<div class="form-group"><label>How many? (you have ${have})</label>
+        <span class="ss-qty"><button type="button" class="ss-step" data-step="-1" tabindex="-1" aria-label="Fewer">&minus;</button><input type="number" name="qty" data-price="${offer}" value="${have}" min="1" max="${have}"><button type="button" class="ss-step" data-step="1" tabindex="-1" aria-label="More">+</button></span></div>` : ""}
+      <p><strong>You receive: <span class="ss-total">${fmt(offer * have)}</span></strong></p>`,
+    rejectClose: false,
+    render: (event, dialog) => {
+      const el = rootEl(dialog);
+      const input = el?.querySelector('input[name="qty"]');
+      input?.addEventListener("input", () => {
+        el.querySelector(".ss-total").textContent = fmt((Math.floor(Number(input.value)) || 0) * offer);
+      });
+    },
+    buttons: [{
+      action: "sell", label: "Sell", icon: "fa-solid fa-hand-holding-dollar", default: true,
+      callback: (e, b) => {
+        const q = b.form.elements.qty ? Math.floor(Number(b.form.elements.qty.value) || 0) : 1;
+        return Math.min(have, Math.max(0, q));
+      }
+    }, { action: "cancel", label: "Keep it" }]
+  });
+  if (typeof qty !== "number" || qty < 1) return;
+  return requestSale({ journalId: journal.id, actorId: actor.id, items: [{ id: item.id, qty }] });
+}

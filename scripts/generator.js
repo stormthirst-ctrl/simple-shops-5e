@@ -2,6 +2,7 @@ import {
   MENU, SHOW_MORE_TYPES, DEFAULT_PACKS, SHOPS, RARITIES, RARITY_LABEL, RARITY_WEIGHT, RARITY_PRICE,
   PHYSICAL_TYPES, CP, ANCESTRIES
 } from "./config.js";
+import { portraitField, wirePortraitField, randomPortrait, createPortraitFolders } from "./portraits.js";
 import { MODULE_ID, esc, pick, rint, shuffle, weightedPick, parsePrice, getShop, isShop, rootEl, renderShop, BUY_POLICIES, defaultBuyPolicy, randomKeeper, randomShopName } from "./utils.js";
 
 /**
@@ -54,6 +55,8 @@ export async function openGenerator() {
     <div class="form-group"><label>Shop name</label><input type="text" name="name" placeholder="Leave blank for random"></div>
     <div class="form-group"><label>Shopkeeper</label><input type="text" name="keeper" placeholder="Leave blank for random"></div>
     <div class="form-group"><label>Shopkeeper ancestry</label><select name="ancestry">${ancestryOptions}</select></div>
+    ${portraitField()}
+    <p class="hint ss-hint"><a class="ss-make-folders"><i class="fa-solid fa-folder-tree"></i> Create portrait folders</a> (one per ancestry and shop type) to fill with your own images.</p>
     <div class="form-group"><label>Price markup (%)</label><input type="number" name="markup" value="${Math.round(val("markup", 1) * 100)}" min="1" max="1000"></div>
     <div class="form-group"><label>Open for business</label><input type="checkbox" name="open" ${chk("open", true)}></div>
     <div class="form-group"><label>Players can buy without a GM online</label><input type="checkbox" name="noGM" ${chk("noGM", false)}></div>
@@ -78,6 +81,8 @@ export async function openGenerator() {
     render: (event, dialog) => {
       try {
         const el = rootEl(dialog);
+        wirePortraitField(el);
+        el.querySelector(".ss-make-folders")?.addEventListener("click", ev => { ev.preventDefault(); createPortraitFolders(); });
         const f = el.querySelector('select[name="shop"]').form.elements;
         const countLabel = el.querySelector(".count-label strong");
 
@@ -107,6 +112,8 @@ export async function openGenerator() {
           f.name.value = j.name;
           f.keeper.value = s.keeper ?? "";
           f.ancestry.value = s.keeperAncestry ?? "";
+          f.portrait.value = s.portrait ?? "";
+          f.noPortrait.checked = s.portrait === null && "portrait" in s;
           f.count.value = set.count ?? (s.stock.length || s.services.length || 12);
           f.count.dataset.touched = "1";
           if (set.markup) f.markup.value = Math.round(set.markup * 100);
@@ -130,6 +137,7 @@ export async function openGenerator() {
         return {
           existing: f.existing.value,
           shop: f.shop.value, name: f.name.value.trim(), keeper: f.keeper.value.trim(), ancestry: f.ancestry.value,
+          portrait: f.portrait.value.trim(), noPortrait: f.noPortrait.checked,
           count: Math.max(0, Number(f.count.value) || 0),
           allowMagic: f.allowMagic.checked, magicPct: Number(f.magicPct.value) || 0,
           maxRarity: f.maxRarity.value, markup: (Number(f.markup.value) || 100) / 100,
@@ -142,9 +150,9 @@ export async function openGenerator() {
     }, { action: "cancel", label: "Cancel" }]
   });
   if (!opts || opts === "cancel") return;
-  const { existing: _e, name: _n, keeper: _k, ancestry: _a, custom: _c, keepStock: _s, buys: _b, ...remember } = opts;
+  const { existing: _e, name: _n, keeper: _k, ancestry: _a, portrait: _p, noPortrait: _np, custom: _c, keepStock: _s, buys: _b, ...remember } = opts;
   await game.user.setFlag(MODULE_ID, "generatorLast", remember);
-  const { existing: _x, name: _y, keeper: _z, ancestry: _v, keepStock: _w, ...settings } = opts; // saved with the shop for regenerating
+  const { existing: _x, name: _y, keeper: _z, ancestry: _v, portrait: _q, noPortrait: _nq, keepStock: _w, ...settings } = opts; // saved with the shop for regenerating
   // "Keep current stock": reuse the existing goods and services, only apply the new settings.
   const kept = opts.keepStock && opts.existing ? getShop(game.journal.get(opts.existing)) : null;
 
@@ -263,9 +271,10 @@ export async function openGenerator() {
   const keeper = keeperInfo.name;
   const keeperAncestry = typed ? (opts.ancestry || "") : rolled.ancestry;
   const name = opts.name || journal?.name || randomShopName(opts.shop, keeperInfo);
+  const portrait = opts.noPortrait ? null : (opts.portrait || await randomPortrait(keeperAncestry, opts.shop));
 
   const shop = {
-    name, keeper, keeperAncestry, label: shopDef.label, open: opts.open, settings,
+    name, keeper, keeperAncestry, portrait, label: shopDef.label, open: opts.open, settings,
     buys: opts.buys, buyPct: opts.buyPct,
     stock: kept ? kept.stock : [...stock.values()].sort((a, b) => (!!a.rarity - !!b.rarity) || a.name.localeCompare(b.name)),
     services: kept ? kept.services : services
