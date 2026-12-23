@@ -6,15 +6,18 @@ import { openGenerator } from "./generator.js";
 import { openShop, openSell, onDocumentClick } from "./ui.js";
 import { registerSocket } from "./purchase.js";
 import { openManager, addItemDialog, onDragOver, onDrop } from "./manage.js";
+import { openLedger } from "./ledger.js";
 import { registerPortraitSetting, createPortraitFolders, randomPortrait, fillMissingPortraits, checkPortraits } from "./portraits.js";
 
 Hooks.once("init", () => {
   registerPortraitSetting();
   // Public API, e.g. for macros:  game.modules.get("simple-shops-5e").api.openGenerator()
-  game.modules.get(MODULE_ID).api = { openGenerator, openShop, openSell, openManager, addItemDialog, createPortraitFolders, randomPortrait, fillMissingPortraits, checkPortraits };
+  game.modules.get(MODULE_ID).api = { openGenerator, openShop, openSell, openManager, addItemDialog, createPortraitFolders, randomPortrait, fillMissingPortraits, checkPortraits, openLedger };
 });
 
 Hooks.once("ready", async () => {
+  // Lets the stylesheet show GM-only controls (stock − / +, sold-out rows) to GMs only.
+  if (game.user.isGM) document.body.classList.add("ss-gm");
   registerSocket();
   document.addEventListener("click", onDocumentClick, true);
   document.addEventListener("click", onStepClick, true); // − / + quantity buttons
@@ -42,7 +45,8 @@ Hooks.on("renderJournalDirectory", (app, html) => {
   };
   const buttons = [
     make("ss-open-generator", "fa-store", "Shop Generator", () => openGenerator()),
-    make("ss-open-manager", "fa-boxes-stacked", "Manage Shop Stock", () => openManager())
+    make("ss-open-manager", "fa-boxes-stacked", "Manage Shop Stock", () => openManager()),
+    make("ss-open-ledger", "fa-book", "Shop Ledger", () => openLedger())
   ];
   const target = el.querySelector(".header-actions") ?? el.querySelector(".directory-header");
   if (target) target.append(...buttons);
@@ -55,6 +59,9 @@ Hooks.on("getHeaderControlsJournalEntrySheet", (app, controls) => {
   const action = "ssManageStock";
   if (app.options?.actions && !app.options.actions[action]) app.options.actions[action] = () => openManager(app.document);
   controls.push({ icon: "fa-solid fa-boxes-stacked", label: "Manage Shop Stock", action, onClick: () => openManager(app.document) });
+  const ledgerAction = "ssShopLedger";
+  if (app.options?.actions && !app.options.actions[ledgerAction]) app.options.actions[ledgerAction] = () => openLedger(app.document);
+  controls.push({ icon: "fa-solid fa-book", label: "Shop Ledger", action: ledgerAction, onClick: () => openLedger(app.document) });
 });
 
 /**

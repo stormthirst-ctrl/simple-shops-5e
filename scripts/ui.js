@@ -1,4 +1,4 @@
-import { esc, fmt, purseText, getShop, isShop, rootEl, sellOffer } from "./utils.js";
+import { MODULE_ID, esc, fmt, purseText, getShop, isShop, rootEl, sellOffer, refreshShopPage } from "./utils.js";
 import { requestPurchase, requestSale } from "./purchase.js";
 
 const DialogV2 = () => foundry.applications.api.DialogV2;
@@ -33,12 +33,13 @@ function targetFromRow(el, shop) {
 
 /** Click handler for the Buy / Browse & buy links inside shop journals. */
 export function onDocumentClick(event) {
-  const link = event.target.closest?.("a.ss-buy, a.ss-browse, a.ss-sell");
+  const link = event.target.closest?.("a.ss-buy, a.ss-browse, a.ss-sell, a.ss-adj");
   if (!link) return;
   event.preventDefault();
   event.stopPropagation();
   const journal = journalFromEl(link);
   if (!journal) return ui.notifications.warn("Couldn't tell which shop this is.");
+  if (link.classList.contains("ss-adj")) return adjustStock(journal, Number(link.dataset.index), Number(link.dataset.delta) * (event.shiftKey ? 10 : 1));
   if (link.classList.contains("ss-sell")) return openSell(journal);
   let target = null;
   if (link.classList.contains("ss-buy")) {
@@ -304,4 +305,20 @@ export async function quickSell(journal, item) {
   });
   if (typeof qty !== "number" || qty < 1) return;
   return requestSale({ journalId: journal.id, actorId: actor.id, items: [{ id: item.id, qty }] });
+}
+
+/** GM: change a stocked item's quantity straight from the shop page. */
+let adjusting = Promise.resolve();
+export function adjustStock(journal, index, delta) {
+  if (!game.user.isGM) return;
+  // Queue clicks so fast clicking doesn't lose any.
+  adjusting = adjusting.then(async () => {
+    const shop = getShop(journal);
+    const s = shop?.stock[index];
+    if (!s || !Number.isInteger(index) || !delta) return;
+    s.qty = Math.max(0, (Number(s.qty) || 0) + delta);
+    await journal.setFlag(MODULE_ID, "shop", { ...shop, stock: shop.stock });
+    await refreshShopPage(journal);
+  }).catch(err => console.error(`${MODULE_ID} | stock change failed`, err));
+  return adjusting;
 }

@@ -167,7 +167,11 @@ export function renderShop(shop) {
   const e = esc;
   const buy = (kind, i) => shop.open
     ? `<a class="ss-buy" data-kind="${kind}" data-index="${i}"><i class="fa-solid fa-coins"></i> Buy</a>` : "";
-  const stock = shop.stock.map((s, i) => ({ s, i })).filter(({ s }) => s.qty > 0);
+  const stock = shop.stock.map((s, i) => ({ s, i }));
+  const inStock = stock.filter(({ s }) => s.qty > 0);
+  // GM-only − / + stock buttons (hidden from players by the module's CSS).
+  const adj = i => `<span class="ss-gm-only"><a class="ss-adj" data-index="${i}" data-delta="-1" title="One fewer (Shift: 10)"><i class="fa-solid fa-minus"></i></a>`
+    + `<a class="ss-adj" data-index="${i}" data-delta="1" title="One more (Shift: 10)"><i class="fa-solid fa-plus"></i></a></span>`;
 
   const who = shop.keeperAncestry && ANCESTRIES[shop.keeperAncestry]
     ? `${e(shop.keeper)} (${e(ANCESTRIES[shop.keeperAncestry].label.toLowerCase())})` : e(shop.keeper);
@@ -184,10 +188,10 @@ export function renderShop(shop) {
       : `<p><em>Not buying from customers.</em></p>\n`;
   }
 
-  if (stock.length) html += `<h3>Goods</h3>\n<table>\n<thead><tr><th>Item</th><th>Rarity</th><th>In stock</th><th>Price (each)</th><th></th></tr></thead>\n<tbody>\n${
-    stock.map(({ s, i }) => `<tr><td>${s.uuid ? `@UUID[${s.uuid}]{${e(s.name)}}` : e(s.name)}</td><td>${e(s.rarity)}</td><td>${s.qty}</td><td>${fmt(s.price)}</td><td>${buy("good", i)}</td></tr>`).join("\n")
-  }\n</tbody>\n</table>\n`;
-  else if (!shop.services.length) html += `<p>The shelves are bare.</p>\n`;
+  if (stock.length) html += `<div class="${inStock.length ? "" : "ss-gm-only-block"}"><h3>Goods</h3>\n<table>\n<thead><tr><th>Item</th><th>Rarity</th><th>In stock</th><th>Price (each)</th><th></th></tr></thead>\n<tbody>\n${
+    stock.map(({ s, i }) => `<tr${s.qty > 0 ? "" : ` class="ss-soldout"`}><td>${s.uuid ? `@UUID[${s.uuid}]{${e(s.name)}}` : e(s.name)}</td><td>${e(s.rarity)}</td><td>${s.qty > 0 ? s.qty : "Sold out"} ${adj(i)}</td><td>${fmt(s.price)}</td><td>${s.qty > 0 ? buy("good", i) : ""}</td></tr>`).join("\n")
+  }\n</tbody>\n</table></div>\n`;
+  if (!inStock.length && !shop.services.length) html += `<p>The shelves are bare.</p>\n`;
 
   const cats = [...new Set(shop.services.map(s => s.cat || "Services"))];
   for (const cat of cats) {

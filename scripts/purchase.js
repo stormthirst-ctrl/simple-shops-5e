@@ -1,3 +1,4 @@
+import { logTransaction } from "./ledger.js";
 import { MODULE_ID, SOCKET, esc, fmt, pay, receive, sellOffer, itemValueCp, getShop, refreshShopPage } from "./utils.js";
 
 const STACKABLE = ["consumable", "loot"];
@@ -94,6 +95,9 @@ export async function processPurchase(order, user = game.user) {
     whisper: [...new Set([...game.users.filter(u => u.isGM).map(u => u.id), user.id])]
   });
 
+  await logTransaction(journal, { type: "buy", actor, user, total,
+    lines: lines.map(l => ({ name: l.s.name, qty: l.qty, cost: l.cost, kind: l.kind })) });
+
   return { ok: true, message: `${actor.name} paid ${fmt(total)}.` };
 }
 
@@ -168,6 +172,8 @@ export async function processSale(order, user = game.user) {
     speaker: ChatMessage.getSpeaker({ actor }),
     whisper: [...new Set([...game.users.filter(u => u.isGM).map(u => u.id), user.id])]
   });
+  await logTransaction(journal, { type: "sell", actor, user, total,
+    lines: lines.map(l => ({ name: l.item.name, qty: l.qty, cost: l.cost })) });
   return { ok: true, message: `${actor.name} received ${fmt(total)}.` };
 }
 

@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.8.0
+- New **Shop Ledger** (GM only): a record of every purchase and sale, including services, with date and time, shop, character, player, items and totals. Filter by shop, character, or purchases/sales, with running totals. Open it from the Journal sidebar or a shop journal's header menu. Each shop keeps its last 1,000 entries; a shop's ledger can be cleared.
+
+## 1.7.1
+- README and module description now state that the module was made with generative AI (so it isn't on Foundry's official listing) and that it's provided as-is: use at your own discretion.
+
+## 1.7.0
+- GM-only − / + buttons beside each item's stock on the shop page: one click changes the quantity (Shift-click: 10). Players don't see them.
+- Sold-out items stay visible to the GM (faded, marked "Sold out") so they can be restocked from the page. Players still don't see them.
+
 ## 1.6.2
 - Fixed: shops generated before any portrait images existed were treated as "No portrait" and never got one. "No portrait" is now stored separately.
 - When the GM loads the world, shops without a portrait (and not set to "No portrait") get one from the portrait folders.

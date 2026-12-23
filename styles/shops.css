@@ -18,9 +18,13 @@ a.ss-browse i {
 
 /* Journal sidebar buttons */
 .ss-open-generator,
-.ss-open-manager {
-  flex: 1 1 45%;
+.ss-open-manager,
+.ss-open-ledger {
+  flex: 1 1 30%;
 }
+
+/* Shop Ledger */
+.ss-ledger td { vertical-align: top; }
 
 /* Drop zone in the Manage Shop Stock window */
 .ss-dropzone {
@@ -77,3 +81,27 @@ img.ss-portrait {
   border-radius: 6px;
   object-fit: cover;
 }
+
+/* GM-only controls on shop pages: hidden unless the viewer is a GM */
+.ss-gm-only,
+.ss-gm-only-block,
+tr.ss-soldout {
+  display: none;
+}
+body.ss-gm .ss-gm-only { display: inline-flex; gap: 2px; margin-left: 0.4em; vertical-align: middle; }
+body.ss-gm .ss-gm-only-block { display: block; }
+body.ss-gm tr.ss-soldout { display: table-row; opacity: 0.55; }
+
+a.ss-adj {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.4em;
+  height: 1.4em;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  font-size: 0.75em;
+  opacity: 0.8;
+}
+a.ss-adj:hover { opacity: 1; }

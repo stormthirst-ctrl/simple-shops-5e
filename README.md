@@ -2,6 +2,9 @@
 
 Random shops, inns and service counters for **D&D 5e** in Foundry VTT, with buying built into the shop journal.
 
+> **AI-generated module: use at your own discretion.**
+> This module's code, text and default portraits were made with the help of generative AI. Because of that, it is not eligible for Foundry VTT's official package listing under Foundry's [AI Content Policy](https://foundryvtt.com/article/ai-policy), and it is shared here instead, free, for anyone who wants it. It was built for my own games and is provided as-is, with no guarantee it will work in yours. Please try it in a test world or back up your world before using it in a live game.
+
 - Players click **Buy** next to anything in a shop journal (or **Browse & buy** for a full shopping cart).
 - Coins come off their sheet automatically, with change given. Items go into their inventory, and the shop's stock goes down.
 - **Services** like a night at the inn, a meal or a round of drinks cost money but never add or remove items.
@@ -68,7 +71,12 @@ To the extent that any copyright or similar rights exist in them, the author ded
 ## Adding and editing stock (GM)
 
 - **Drag and drop:** drag any item from the Items sidebar or a compendium onto an open shop journal. (Dragging from a character sheet asks whether to sell it for that character or just stock the shop.) Choose a quantity and price (pre-filled with the book price times the shop's markup). If the shop already stocks it, the quantity is added.
+- **On the shop page:** GMs see − / + buttons beside each item's stock (Shift-click for 10). Sold-out items stay visible to GMs, faded, so they can be restocked. Players see none of this.
 - **Manage Shop Stock:** from the Journal sidebar button or the shop journal's header menu. Edit quantities and prices, remove goods, and edit, add or remove services. You can drop items onto this window too.
+
+## Shop Ledger (GM)
+
+Every purchase and sale is recorded, including services like rooms and drinks: when, which shop, which character (and player), what, how many and the total. Open **Shop Ledger** from the Journal sidebar or a shop journal's header menu, filter by shop, character, or purchases/sales, and see the totals spent and received. Each shop keeps its most recent 1,000 entries. Pick a shop in the filter to clear its ledger.
 
 ## Selling
 
@@ -90,6 +98,7 @@ game.modules.get("simple-shops-5e").api.openShop();          // pick an open sho
 game.modules.get("simple-shops-5e").api.openShop("Shop Name"); // open a specific shop
 game.modules.get("simple-shops-5e").api.openSell("Shop Name"); // sell to a specific shop
 game.modules.get("simple-shops-5e").api.openManager("Shop Name"); // GM: manage a shop's stock
+game.modules.get("simple-shops-5e").api.openLedger();           // GM: open the Shop Ledger
 ```
 
 ## Customising
