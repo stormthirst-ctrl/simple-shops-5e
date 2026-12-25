@@ -3,7 +3,7 @@ import {
   PHYSICAL_TYPES, CP, ANCESTRIES
 } from "./config.js";
 import { portraitField, wirePortraitField, randomPortrait, createPortraitFolders } from "./portraits.js";
-import { MODULE_ID, esc, pick, rint, shuffle, weightedPick, parsePrice, getShop, isShop, rootEl, renderShop, BUY_POLICIES, defaultBuyPolicy, randomKeeper, randomShopName } from "./utils.js";
+import { MODULE_ID, esc, pick, rint, shuffle, weightedPick, parsePrice, getShop, isShop, rootEl, renderShop, BUY_POLICIES, defaultBuyPolicy, randomKeeper, randomShopName, itemEntry } from "./utils.js";
 
 /**
  * Open the Shop Generator (GM only). Creates a new shop journal or restocks an existing one.
@@ -164,17 +164,17 @@ export async function openGenerator() {
 
   // Returns lightweight entries { name, type, system, uuid } for one source.
   const readSource = async id => {
-    if (id === "world") return game.items.contents.map(i => ({ name: i.name, type: i.type, system: i.system, uuid: i.uuid }));
+    if (id === "world") return game.items.contents.map(i => ({ name: i.name, type: i.type, system: i.system, flags: i.flags, uuid: i.uuid }));
     if (id.startsWith("folder:")) {
       const folder = game.folders.get(id.slice(7));
       if (!folder) return [];
       const folders = [folder, ...folder.getSubfolders(true)];
-      return folders.flatMap(f => f.contents).map(i => ({ name: i.name, type: i.type, system: i.system, uuid: i.uuid }));
+      return folders.flatMap(f => f.contents).map(i => ({ name: i.name, type: i.type, system: i.system, flags: i.flags, uuid: i.uuid }));
     }
     const pack = game.packs.get(id.slice(5));
     if (!pack) return [];
-    const index = await pack.getIndex({ fields: ["system.rarity", "system.price", "system.type"] });
-    return index.map(i => ({ name: i.name, type: i.type, system: i.system, uuid: i.uuid ?? `Compendium.${pack.collection}.Item.${i._id}` }));
+    const index = await pack.getIndex({ fields: ["system.rarity", "system.rarities", "system.price", "system.type", "flags.simple-alchemy-5e.recipe"] });
+    return index.map(i => ({ name: i.name, type: i.type, system: i.system, flags: i.flags, uuid: i.uuid ?? `Compendium.${pack.collection}.Item.${i._id}` }));
   };
 
   const itemCount = (shopDef.servicesOnly || kept) ? 0 : opts.count;
@@ -185,10 +185,8 @@ export async function openGenerator() {
         if (!PHYSICAL_TYPES.includes(i.type)) continue;
         const key = i.name.toLowerCase();
         if (seen.has(key)) continue; // same-named items: first ticked source wins
-        const rarity = i.system?.rarity || "";
-        const isMagic = RARITIES.includes(rarity);
+        const e = itemEntry(i), { rarity, magic: isMagic } = e;
         if (isMagic && !opts.allowMagic) continue;
-        const e = { type: i.type, sub: i.system?.type?.value ?? "", rarity, name: i.name, magic: isMagic };
         if (["natural", "siege", "vehicle"].includes(e.sub)) continue;
         if (!shopDef.filter(e)) continue;
         if (isMagic && RARITIES.indexOf(rarity) > maxRarityIdx) continue;

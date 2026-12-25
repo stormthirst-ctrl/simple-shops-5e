@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.1
+- Fixed: items created or edited in dnd5e 6.x were treated as non-magical when stocking a shop from a compendium, so **Highest rarity** and **Allow magic items** ignored them.
+- Potion Shops and Alchemists can stock and buy everything made with Simple Alchemy 5e, including salves, oils and bombs.
+
 ## 1.8.0
 - New **Shop Ledger** (GM only): a record of every purchase and sale, including services, with date and time, shop, character, player, items and totals. Filter by shop, character, or purchases/sales, with running totals. Open it from the Journal sidebar or a shop journal's header menu. Each shop keeps its last 1,000 entries; a shop's ledger can be cleared.
 

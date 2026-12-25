@@ -12,7 +12,7 @@ export const SHOW_MORE_TYPES = true;
 // dnd5e.items = 2014 (legacy) SRD equipment. 2024 users can tick their own; choices are remembered.
 export const DEFAULT_PACKS = ["dnd5e.items"];
 
-// Shop types. Each filter receives { type, sub, rarity, name, magic }.
+// Shop types. Each filter receives { type, sub, rarity, name, magic, brewed }.
 // services: purchases that never add or remove items. Each entry is
 //   [name, price, heading, chance]  — heading groups them in the journal;
 //   chance (0–1, default 1) is how likely it is to appear on this shop's menu.
@@ -66,7 +66,7 @@ export const SHOPS = {
   },
   potions: {
     label: "Potion Shop",
-    filter: e => e.type === "consumable" && e.sub === "potion",
+    filter: e => (e.type === "consumable" && e.sub === "potion") || e.brewed,
     magicPct: 90, // potions are mostly magic items; still respects Allow magic & Highest rarity
     services: []
   },
@@ -93,7 +93,7 @@ export const SHOPS = {
   },
   alchemist: {
     label: "Alchemist / Apothecary",
-    filter: e => (e.type === "consumable" && ["potion", "poison"].includes(e.sub)) ||
+    filter: e => (e.type === "consumable" && ["potion", "poison"].includes(e.sub)) || e.brewed ||
                  /acid|alchemist|antitoxin|healer|herbalism|holy water|oil|perfume|poisoner/i.test(e.name),
     services: []
   },

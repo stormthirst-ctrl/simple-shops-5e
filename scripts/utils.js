@@ -118,10 +118,16 @@ export const defaultBuyPolicy = type => {
   return def.buys ?? (type === "anything" ? "anything" : "matching");
 };
 
-/** The shop-type filter description of an item (or item data). */
+/** An item's rarity. dnd5e 6.x saves a list called "rarities"; older items have a single "rarity". */
+export const rarityOf = item => item.system?.rarity || [...(item.system?.rarities ?? [])][0] || "";
+
+/** The shop-type filter description of an item (or item data, or a compendium index entry). */
 export const itemEntry = item => {
-  const rarity = item.system?.rarity || "";
-  return { type: item.type, sub: item.system?.type?.value ?? "", rarity, name: item.name, magic: RARITIES.includes(rarity) };
+  const rarity = rarityOf(item);
+  return {
+    type: item.type, sub: item.system?.type?.value ?? "", rarity, name: item.name, magic: RARITIES.includes(rarity),
+    brewed: !!item.flags?.["simple-alchemy-5e"]?.recipe // made by, or for, the Simple Alchemy module
+  };
 };
 
 /** Value of one unit of an item in copper (magic items without a price use their rarity). */

@@ -1,5 +1,5 @@
 import { logTransaction } from "./ledger.js";
-import { MODULE_ID, SOCKET, esc, fmt, pay, receive, sellOffer, itemValueCp, getShop, refreshShopPage } from "./utils.js";
+import { MODULE_ID, SOCKET, esc, fmt, pay, receive, sellOffer, itemValueCp, rarityOf, getShop, refreshShopPage } from "./utils.js";
 
 const STACKABLE = ["consumable", "loot"];
 const pending = new Map();
@@ -178,7 +178,7 @@ export async function processSale(order, user = game.user) {
 }
 
 const RARITY_NAMES = { common: "Common", uncommon: "Uncommon", rare: "Rare", veryRare: "Very Rare", legendary: "Legendary", artifact: "Artifact" };
-const itemEntryRarity = item => RARITY_NAMES[item.system?.rarity] ?? "";
+const itemEntryRarity = item => RARITY_NAMES[rarityOf(item)] ?? "";
 
 const HANDLERS = { buy: processPurchase, sell: processSale };
 
